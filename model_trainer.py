@@ -3,10 +3,10 @@ import re
 import joblib
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier # Import RandomForest
 from sklearn.metrics import classification_report
 import numpy as np
-from imblearn.over_sampling import SMOTE
+from imblearn.over_sampling import SMOTE 
 
 def clean_text(text):
     """A helper function to clean a single string of text."""
@@ -51,11 +51,12 @@ def main():
         X_train_transformed = vectorizer.fit_transform(X_train).toarray()
         X_test_transformed = vectorizer.transform(X_test).toarray()
         
-        smote = SMOTE(random_state=42, k_neighbors=3)
+        # We'll use a safer k_neighbors value for SMOTE
+        smote = SMOTE(random_state=42, k_neighbors=1)
         X_train_resampled, y_train_resampled = smote.fit_resample(X_train_transformed, y_train)
         
-        print("\nTraining a multiclass SVM model...")
-        text_model = SVC(kernel='linear', probability=True)
+        print("\nTraining a multiclass Random Forest model...")
+        text_model = RandomForestClassifier(n_estimators=100, random_state=42)
         text_model.fit(X_train_resampled, y_train_resampled)
         print("Text model training complete.")
         
